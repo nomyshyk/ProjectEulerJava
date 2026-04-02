@@ -1,7 +1,6 @@
 package kg.euler;
 
-import jdk.jshell.execution.Util;
-
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -11,11 +10,17 @@ import java.util.TreeSet;
 public class Day0060 {
 
     static Map<Long, Set<Long>> treeMapOfPrimePairs = new TreeMap<>();
+    static int MAX_LEN = 5;
+    static int MAX_PRIME = 10000;
     public static void main(String[] args) {
 
-        List<Long> primes = Utils.generatePrimeList(10000);
-        System.out.println(primes.get(primes.size()-1));
-        Utils.sieveBitSet(10000000);
+        List<Long> primes = new ArrayList<>();
+        Utils.sieveBitSet(MAX_PRIME * MAX_PRIME);
+        for(int i = 1; i < MAX_PRIME; i++) {
+            if(Utils.isPrime(i)) {
+                primes.add((long)i);
+            }
+        }
         long solution = solution(primes);
         System.out.println("result is = " + solution);
     }
@@ -24,7 +29,6 @@ public class Day0060 {
     // two primes concatenate to produce another prime.
     static long solution(List<Long> primes) {
         for (int i = 0; i < primes.size(); i++) {
-
             for (int j = 0; j < primes.size(); j++) {
 
                 if(i >= j) {
@@ -48,20 +52,47 @@ public class Day0060 {
     }
 
     static long uniquePrimeList() {
-        Set<Long> mapToCollectUniques = new TreeSet<>();
-        for (Map.Entry<Long, Set<Long>> longs : treeMapOfPrimePairs.entrySet()) {
+        Map<Integer, List<List<Long>>> allChains = new TreeMap<>();
+        List<List<Long>> vals = new ArrayList<>();
 
-            boolean keyInListToCheck = isKeyInListToCheck(longs.getKey(), mapToCollectUniques);
-            if(keyInListToCheck) {
-                mapToCollectUniques.add(longs.getKey());
-            }
-            if(mapToCollectUniques.size() == 4) {
-                System.out.println(mapToCollectUniques);
-                return mapToCollectUniques.stream().reduce(Long::sum).get();
-                //break;
+        for(Map.Entry<Long, Set<Long>>  entry: treeMapOfPrimePairs.entrySet()) {
+            Set<Long> list = new TreeSet<>();
+            for (long val : entry.getValue()) {
+                list.add(entry.getKey());
+                list.add(val);
+                vals.add(new ArrayList<>(list));
+                list.clear();
             }
         }
-        return 0;
+        allChains.put(2, vals);
+
+        for(int i = 3; i <= MAX_LEN; i++) {
+            List<List<Long>> sets = allChains.get(i-1);
+            List<List<Long>> copysets = new ArrayList<>();
+            if (sets == null) {
+                continue;
+            }
+            for(List<Long> set : sets) {
+                Set<Long> valsConnect = treeMapOfPrimePairs.get(set.get(set.size() - 1));
+                for (long perebor : valsConnect) {
+                    boolean keyInListToCheck = isKeyInListToCheck(perebor, new TreeSet<>(set));
+                    if(keyInListToCheck) {
+                        List<Long> copy = new ArrayList<>(set);
+                        copy.add(perebor);
+                        copysets.add(new ArrayList<>(copy));
+                    }
+                }
+            }
+            allChains.put(i, copysets);
+        }
+
+        List<List<Long>> results = allChains.get(MAX_LEN);
+        long minSumma = Integer.MAX_VALUE;
+        for(List<Long> result : results) {
+            minSumma = Math.min(minSumma, result.stream().reduce((a, b) -> a + b).get());
+        }
+
+        return minSumma;
     }
 
     static boolean isKeyInListToCheck(long key, Set<Long> values) {
@@ -90,15 +121,8 @@ public class Day0060 {
     static boolean checkChangedOrder(long a, long b) {
         long l1 = Long.parseLong(String.format("%s%s", a, b));
         long l2 = Long.parseLong(String.format("%s%s", b, a));
-//        if(l1 > Utils.getMaxCachePrimeVal()) {
-//            Utils.generatePrimeList(l1);
-//        }
-//        if(l2 > Utils.getMaxCachePrimeVal()) {
-//            Utils.generatePrimeList(l2);
-//        }
-
-        return Utils.checkPrime(l1)
-                && Utils.checkPrime(l2);
+        return Utils.isPrime(l1)
+                && Utils.isPrime(l2);
     }
 
 }
