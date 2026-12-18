@@ -1,6 +1,7 @@
 package kg.euler;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -31,6 +32,7 @@ public class Day0061 {
     static Map<Integer, List<Integer>> mapVal = new TreeMap<>();
     static Map<Integer, List<Integer>> numToFormulaMap = new TreeMap<>();
     static Map<Integer, Map<Integer, Set<Integer>>> numToFormulaOrderedMap = new TreeMap();
+    static Set<Map<Integer, List<Integer>>> setOfPotentialSolutions = new LinkedHashSet<>();
     static Map<Integer, Set<Integer>> prefix2map = new TreeMap<>();
     public static void main(String[] args) {
         long solution = solution(0);
@@ -76,6 +78,17 @@ public class Day0061 {
 
         for (int i = 10; i <= 99; i++) {
             readMap(i);
+        }
+        System.out.println("Ha-ha");
+        System.out.println(setOfPotentialSolutions);
+
+        for(Map<Integer, List<Integer>> map: setOfPotentialSolutions) {
+            List<List<Integer>> listOfBuckets = new ArrayList<>();
+            for(Map.Entry<Integer, List<Integer>> entry : map.entrySet()) {
+                List<Integer> values = entry.getValue();
+                listOfBuckets.add(values);
+            }
+
         }
 
         //while(true) {
@@ -150,6 +163,7 @@ public class Day0061 {
                     System.out.println(newCheckedMap);
                     System.out.println("val2first=" + val2first + ", num=" +num + ", " + numsOfThis2Prefix + " depth=" + depth +
                             ", setNew=" + setNew);
+                    setOfPotentialSolutions.add(newCheckedMap);
                 }
 
             }
@@ -185,5 +199,20 @@ public class Day0061 {
         }
         return checkedMap.values().stream().filter( p -> p.size()==1)
                 .flatMap(p -> p.stream().filter(v -> grades.contains(v))).toList().stream().count()>0;
+    }
+
+    static void checkIfLestUniqueInBuckets(List<List<Integer>> listOfBuckets) {
+
+        Map<Integer, Integer> counts = new LinkedHashMap<>();
+        for (List<Integer> list : listOfBuckets) {
+            for ( int value : list) {
+                int orDefault = counts.getOrDefault(value, 0);
+                counts.put(value, ++orDefault);
+            }
+        }
+        if(counts.size() > 6) {
+            return;
+        }
+        //checkIfLestUniqueInBuckets()
     }
 }
