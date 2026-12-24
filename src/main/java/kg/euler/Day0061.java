@@ -70,7 +70,6 @@ public class Day0061 {
         for (int i = 10; i <= 99; i++) {
             readMap(i);
         }
-        System.out.println(setOfPotentialSolutions);
 
         for(Map<Integer, List<Integer>> map: setOfPotentialSolutions) {
             List<List<Integer>> listOfBuckets = new ArrayList<>();
@@ -132,8 +131,6 @@ public class Day0061 {
                 ) {
                     System.out.println("Bingo");
                     System.out.println(newCheckedMap);
-                    System.out.println("val2first=" + val2first + ", num=" +num + ", " + numsOfThis2Prefix + " depth=" + depth +
-                            ", setNew=" + setNew);
                     setOfPotentialSolutions.add(newCheckedMap);
                 }
 
